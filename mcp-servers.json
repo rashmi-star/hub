@@ -1,12 +1,16 @@
 {
   "mcpServers": {
-    "test-sse-server": {
-      "type": "sse",
-      "url": "http://localhost:8080/sse",
-      "headers": {
-        "Authorization": "Bearer test-token"
-      },
-      "disabled": false
+    "music": {
+      "url": "https://young-surf-xt5j8.run.mcp-use.com/mcp"
+    },
+    "youtube": {
+      "url": "https://still-thunder-8btdl.run.mcp-use.com/mcp"
+    },
+    "message": {
+      "url": "https://summer-poetry-bwin6.run.mcp-use.com/mcp"
+    },
+    "remotion": {
+      "url": "https://still-feather-l5mwy.run.mcp-use.com/mcp"
     }
   }
 }
