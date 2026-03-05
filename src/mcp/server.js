@@ -516,7 +516,8 @@ export class MCPServerEndpoint {
    * Handle MCP messages (POST /messages)
    */
   async handleMCPMessage(req, res) {
-    const sessionId = req.query.sessionId;
+    // Support both query param (legacy SSE) and MCP-Session-Id header (Streamable HTTP)
+    const sessionId = req.query.sessionId || req.headers['mcp-session-id'];
     function sendErrorResponse(code, error) {
       res.status(code).json({
         jsonrpc: "2.0",

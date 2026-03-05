@@ -357,15 +357,32 @@ app.get("/mcp", async (req, res) => {
   }
 });
 
-// Register MCP messages endpoint
+// Shared handler for MCP JSON-RPC messages (POST /messages and POST /mcp)
+async function handleMCPMessageRequest(req, res) {
+  if (!mcpServerEndpoint) {
+    throw new ServerError("MCP server endpoint not initialized");
+  }
+  await mcpServerEndpoint.handleMCPMessage(req, res);
+}
+
+// Register MCP messages endpoint (legacy path used by SSE transport endpoint event)
 app.post("/messages", async (req, res) => {
   try {
-    if (!mcpServerEndpoint) {
-      throw new ServerError("MCP server endpoint not initialized");
-    }
-    await mcpServerEndpoint.handleMCPMessage(req, res);
+    await handleMCPMessageRequest(req, res);
   } catch (error) {
     logger.warn('Failed to handle MCP message');
+    if (!res.headersSent) {
+      res.status(500).send('Error handling MCP message');
+    }
+  }
+});
+
+// Register POST /mcp - Streamable HTTP spec requires same path for both GET and POST
+app.post("/mcp", async (req, res) => {
+  try {
+    await handleMCPMessageRequest(req, res);
+  } catch (error) {
+    logger.warn('Failed to handle MCP message (POST /mcp)');
     if (!res.headersSent) {
       res.status(500).send('Error handling MCP message');
     }
